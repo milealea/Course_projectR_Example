@@ -52,6 +52,7 @@ data_ebola_cum_cases <- ebola %>%
 ```
 
 # Plot Basic
+test
 
 ```{r}
 #geom_point: basic plot
