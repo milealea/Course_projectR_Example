@@ -14,6 +14,7 @@ data_reformat <- data1 |>
   mutate(across(c(sex,region),as.factor),
          children2 = children < 2,
          smokes = (smoker == "yes"),
-         date6m = date + months(4))
+         date6m = date + months(6))
          
+
 
