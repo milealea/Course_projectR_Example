@@ -1,0 +1,97 @@
+---
+title: "My reproducible report"
+author: Lea Keller
+date: "`r date()`"
+format:
+  html:
+    toc: true
+    code-fold: show
+    code-tools: true
+    df-print: paged
+    embed-resources: true
+  pdf:
+    toc: true
+  docx:
+    toc: true
+---
+
+```{r}
+#| output: false
+# load libraries
+library(dplyr)
+library(lubridate)
+library(readr)
+library(ggplot2)
+library(here)
+
+i_am("products/report/Test_report.qmd")
+```
+
+## Introduction
+
+# Load Data
+
+```{r}
+#| output: false
+# Read data
+ebola <- read_csv(here("data","raw","ebola.csv"))
+ebola <- ebola |> arrange(Date)  
+```
+
+The `echo: false` option disables the printing of code (only output is displayed).
+
+#Processed Data
+
+```{r}
+# Process data
+data_ebola_cum_cases <- ebola %>% 
+  select(date = Date, country = Country, cum_conf_cases = Cum_conf_cases) %>% 
+  filter(date <= ymd("2015-03-31") & 
+           (country == "Guinea" | country ==  "Liberia" | country == "Sierra Leone"))
+
+```
+
+# Plot Basic
+
+```{r}
+#geom_point: basic plot
+plot_ebola_v0 <- ggplot(data = data_ebola_cum_cases, 
+                              mapping = aes(x = date, y = cum_conf_cases)) + 
+  geom_point()
+plot_ebola_v0
+```
+
+# Plot complex
+@Figure1 shows the cumulative number of confirmed Ebola cases in Guinea, Liberia, and Sierra Leone from 29 August 2014 to 31 March 2015.
+```{r}
+# create column plot
+#| label: Figure1
+#| fig-cap: "Confirmed Ebola Cases."
+#| fig-width: 8
+#| fig-height: 4
+ggplot(data = data_ebola_cum_cases, 
+                            mapping = aes(x = date, y = cum_conf_cases, fill = country, colour = country)) + 
+  geom_col(alpha = 0.7, linetype = "solid", 
+           linewidth = 0.1, position = "stack", width = 0.7) +
+  scale_fill_manual(name = "Country",
+                    breaks = c("Guinea", "Liberia", "Sierra Leone"),
+                    values = c("red", "blue", "green"),
+                    labels = c("GIN", "LBR", "SLE")) +
+  scale_colour_manual(name = "Country",
+                      breaks = c("Guinea", "Liberia", "Sierra Leone"),
+                      values = c("red", "blue", "green"),
+                      labels = c("GIN", "LBR", "SLE")) +
+  scale_x_date(breaks = ymd(c("2014-08-29", "2014-10-01", "2014-12-01", "2015-02-01", "2015-04-01")),
+               labels = c("29 August", "1 October", "1 December", "1 February", "1 April"),
+               limits = ymd(c("2014-08-28", "2015-04-01"))) +
+  scale_y_continuous(breaks = seq(from = 0, to = 15000, by = 2500),
+                     limits = c(0, 15000)) +
+  ggtitle(label = "Confirmed Ebola cases") +
+  xlab(label = "Time") +
+  ylab(label = "Cum. # of confirmed cases")
+```
+Test
+```{r}
+sessionInfo()
+```
+
