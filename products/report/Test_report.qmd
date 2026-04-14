@@ -41,7 +41,7 @@ ebola <- ebola |> arrange(Date)
 The `echo: false` option disables the printing of code (only output is displayed).
 
 #Processed Data
-
+Test test
 ```{r}
 # Process data
 data_ebola_cum_cases <- ebola %>% 
@@ -90,7 +90,28 @@ ggplot(data = data_ebola_cum_cases,
   xlab(label = "Time") +
   ylab(label = "Cum. # of confirmed cases")
 ```
-Test
+
+Plot 2
+```{r}
+# create line plot
+#| label: Figure2
+#| fig-cap: "Confirmed Ebola Cases."
+#| fig-width: 8
+#| fig-height: 4
+ggplot(data = data_ebola_cum_cases, 
+                             mapping = aes(x = date, y = cum_conf_cases, colour = country)) + 
+  geom_line(mapping = aes(group = country), 
+            alpha = 0.7, linetype = "dashed", linewidth = 1.5) +
+  scale_colour_manual(name = "Country",
+                      breaks = c("Guinea", "Liberia", "Sierra Leone"),
+                      values = c("red", "blue","purple"),
+                      labels = c("GIN", "LBR", "SLE")) +
+  ggtitle(label = "Confirmed Ebola") +
+  xlab(label = "Time") +
+  ylab(label = "Cum. # of confirmed cases")
+```
+
+
 ```{r}
 sessionInfo()
 ```
